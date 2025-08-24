@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "320176869904",
+    "project_id": "ashirwad-trading-co",
+    "storage_bucket": "ashirwad-trading-co.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:320176869904:android:965598355a4b0ee6b17095",
+        "android_client_info": {
+          "package_name": "com.shlok.adminashirwadtradingco"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDQl1Hb-n6O4CoI-dQ67AE4tQN59_O9wXY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:320176869904:android:c1f30335bcaa7b3cb17095",
+        "android_client_info": {
+          "package_name": "com.shlok.ashirwadtradingco"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDQl1Hb-n6O4CoI-dQ67AE4tQN59_O9wXY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
