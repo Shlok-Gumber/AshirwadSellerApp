@@ -19,6 +19,7 @@ import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class MyFirebaseMessagingService extends FirebaseMessagingService {
@@ -54,19 +55,20 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
     public void onMessageReceived(@NonNull RemoteMessage remoteMessage) {
         super.onMessageReceived(remoteMessage);
 
-        Log.d("FCM", "Message received: " + remoteMessage.getData());
+        String shopName = remoteMessage.getData().get("shopName");
+        String ownerName = remoteMessage.getData().get("ownerName");
+        String contact = remoteMessage.getData().get("contactInfo");
+        String address = remoteMessage.getData().get("shopAddress");
+        String orderDetails = remoteMessage.getData().get("order_details");
 
-        String title = "New Order";
-        String message = "You have a new order";
+        Order newOrder = new Order(shopName, ownerName, contact, address, orderDetails);
 
-        if (remoteMessage.getData().containsKey("type")) {
-            String type = remoteMessage.getData().get("type");
-            if ("order".equals(type)) {
-                message = "Order details: " + remoteMessage.getData().get("order_details");
-            }
-        }
+        SharedPrefHelper helper = new SharedPrefHelper(getApplicationContext());
+        List<Order> orders = helper.getOrders();
+        orders.add(newOrder);
+        helper.saveOrders(orders);
 
-        showNotification(title, message);
+        showNotification("New Order", "From: " + shopName);
     }
 
     private void showNotification(String title, String message) {

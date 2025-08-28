@@ -3,6 +3,9 @@ package com.shlok.adminashirwadtradingco;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.DividerItemDecoration;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import android.Manifest;
 import android.content.pm.PackageManager;
@@ -17,12 +20,17 @@ import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.messaging.FirebaseMessaging;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
 
     private FirebaseFirestore db;
     private static final String TAG = "AdminAshirwadTradingCo";
+    private RecyclerView recyclerView;
+    private OrderAdapter orderAdapter;
+    private SharedPrefHelper sharedPrefHelper;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,6 +44,16 @@ public class MainActivity extends AppCompatActivity {
                         new String[]{Manifest.permission.POST_NOTIFICATIONS}, 101);
             }
         }
+
+        recyclerView = findViewById(R.id.recyclerViewOrders);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        recyclerView.addItemDecoration(new DividerItemDecoration(this, DividerItemDecoration.VERTICAL));
+
+        sharedPrefHelper = new SharedPrefHelper(this);
+        List<Order> orders = sharedPrefHelper.getOrders();
+
+        orderAdapter = new OrderAdapter(orders);
+        recyclerView.setAdapter(orderAdapter);
 
         // Ensure Firebase is initialized (usually auto, but safe to call)
         FirebaseApp.initializeApp(this);
