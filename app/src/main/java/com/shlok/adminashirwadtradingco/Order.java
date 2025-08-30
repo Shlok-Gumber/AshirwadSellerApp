@@ -6,14 +6,17 @@ public class Order {
     private String contact;
     private String address;
     private String orderDetails;
+    private String BuyerFcmToken;
+    private String finalTime;
 
-
-    public Order(String shopName, String ownerName, String contact, String address, String orderDetails) {
+    public Order(String shopName, String ownerName, String contact, String address, String orderDetails, String BuyerFcmToken, String finalTime) {
         this.shopName = shopName;
         this.ownerName = ownerName;
         this.contact = contact;
         this.address = address;
         this.orderDetails = orderDetails;
+        this.BuyerFcmToken = BuyerFcmToken;
+        this.finalTime = finalTime;
     }
 
     public String getShopName() { return shopName; }
@@ -21,4 +24,6 @@ public class Order {
     public String getContact() { return contact; }
     public String getAddress() { return address; }
     public String getOrderDetails() { return orderDetails; }
+    public String getBuyerFcmToken() { return BuyerFcmToken; }
+    public String getFinalTime() { return finalTime; }
 }

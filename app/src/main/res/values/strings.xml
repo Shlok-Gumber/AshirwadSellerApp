@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">AdminAshirwadTradingCo</string>
+    <string name="tick_icon">✔</string>"
+    <string name="message_icon">💬</string>
+    <string name="delete_icon">🗑</string>
+
 </resources>

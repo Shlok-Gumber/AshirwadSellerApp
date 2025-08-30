@@ -52,7 +52,7 @@ public class MainActivity extends AppCompatActivity {
         sharedPrefHelper = new SharedPrefHelper(this);
         List<Order> orders = sharedPrefHelper.getOrders();
 
-        orderAdapter = new OrderAdapter(orders);
+        orderAdapter = new OrderAdapter(orders, this);
         recyclerView.setAdapter(orderAdapter);
 
         // Ensure Firebase is initialized (usually auto, but safe to call)

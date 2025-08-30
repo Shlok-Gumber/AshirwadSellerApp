@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
 
@@ -18,8 +19,11 @@ import com.google.firebase.firestore.SetOptions;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class MyFirebaseMessagingService extends FirebaseMessagingService {
@@ -60,8 +64,12 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         String contact = remoteMessage.getData().get("contactInfo");
         String address = remoteMessage.getData().get("shopAddress");
         String orderDetails = remoteMessage.getData().get("order_details");
+        String buyerFcmToken = remoteMessage.getData().get("buyerFcmToken");
+        long timestamp = System.currentTimeMillis();
+        SimpleDateFormat time = new SimpleDateFormat("dd/MM/yyyy hh:mm a", Locale.getDefault());
+        String finalTime = time.format(new Date(timestamp));
 
-        Order newOrder = new Order(shopName, ownerName, contact, address, orderDetails);
+        Order newOrder = new Order(shopName, ownerName, contact, address, orderDetails, buyerFcmToken, finalTime);
 
         SharedPrefHelper helper = new SharedPrefHelper(getApplicationContext());
         List<Order> orders = helper.getOrders();
