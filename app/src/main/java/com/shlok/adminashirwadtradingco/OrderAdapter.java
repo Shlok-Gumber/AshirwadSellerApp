@@ -94,42 +94,29 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
         });
 
         holder.btnDelete.setOnClickListener(v -> {
-            AlertDialog.Builder builder = new AlertDialog.Builder(context);
-            builder.setTitle("Delete Order")
+            new AlertDialog.Builder(context)
+                    .setTitle("Delete Order")
                     .setMessage("Are you sure you want to delete this order?")
                     .setPositiveButton("Yes", (dialog, which) -> {
                         try {
-                            // 1. Remove from SharedPreferences
-                            android.content.SharedPreferences prefs = context.getSharedPreferences("OrderPrefs", Context.MODE_PRIVATE);
-                            android.content.SharedPreferences.Editor editor = prefs.edit();
+                            SharedPrefHelper helper = new SharedPrefHelper(context);
+                            List<Order> orders = helper.getOrders();
 
-                            // Get current stored orders
-                            String savedOrders = prefs.getString("orders", "[]");
-                            JSONArray jsonArray = new JSONArray(savedOrders);
-
-                            JSONArray updatedArray = new JSONArray();
-                            for (int i = 0; i < jsonArray.length(); i++) {
-                                JSONObject obj = jsonArray.getJSONObject(i);
-
-                                if (!(obj.optString("shopName").equals(order.getShopName()) &&
-                                        obj.optString("time").equals(order.getFinalTime()))) {
-                                    updatedArray.put(obj);
+                            for (int i = 0; i < orders.size(); i++) {
+                                Order o = orders.get(i);
+                                if (o.getShopName().equals(order.getShopName())
+                                        && o.getFinalTime().equals(order.getFinalTime())) {
+                                    orders.remove(i);
+                                    break;
                                 }
                             }
+                            helper.saveOrders(orders);
 
-                            // Save back updated orders
-                            editor.putString("orders", updatedArray.toString());
-                            editor.apply();
-
-                            // 2. Remove from local list
-                            orderList.remove(holder.getAdapterPosition());
-
-                            // 3. Notify RecyclerView
-                            notifyItemRemoved(holder.getAdapterPosition());
-                            notifyItemRangeChanged(holder.getAdapterPosition(), orderList.size());
+                            int pos = holder.getAdapterPosition();
+                            orderList.remove(pos);
+                            notifyItemRemoved(pos);
 
                             Toast.makeText(context, "Order deleted", Toast.LENGTH_SHORT).show();
-
                         } catch (Exception e) {
                             e.printStackTrace();
                             Toast.makeText(context, "Failed to delete order", Toast.LENGTH_SHORT).show();
@@ -138,7 +125,6 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                     .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
                     .show();
         });
-
 
     }
 

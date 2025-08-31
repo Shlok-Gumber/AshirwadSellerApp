@@ -11,25 +11,26 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class SharedPrefHelper {
-    private static final String PREF_NAME = "OrdersPref";
+    private static final String PREFS_NAME = "OrderPrefs";
     private static final String KEY_ORDERS = "orders";
 
-    private SharedPreferences sharedPreferences;
-    private Gson gson;
+    private final SharedPreferences prefs;
+    private final Gson gson;
 
     public SharedPrefHelper(Context context) {
-        sharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         gson = new Gson();
     }
 
+    // Save list of orders
     public void saveOrders(List<Order> orders) {
         String json = gson.toJson(orders);
-        sharedPreferences.edit().putString(KEY_ORDERS, json).apply();
+        prefs.edit().putString(KEY_ORDERS, json).apply();
     }
 
+    // Get list of orders
     public List<Order> getOrders() {
-        String json = sharedPreferences.getString(KEY_ORDERS, null);
-        if (json == null) return new ArrayList<>();
+        String json = prefs.getString(KEY_ORDERS, "[]");
         Type type = new TypeToken<List<Order>>() {}.getType();
         return gson.fromJson(json, type);
     }
