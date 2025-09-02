@@ -57,7 +57,8 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                 JSONObject obj = jsonArray.getJSONObject(i);
                 String name = obj.optString("name");
                 String qty = obj.optString("quantity");
-                builder.append(name).append(" : ").append(qty).append("\n");
+                String unit = obj.optString("unit");
+                builder.append(name).append(" : ").append(qty).append(" ").append(unit).append("\n");
             }
             formattedOrder = builder.toString().trim();
         } catch (Exception e) {
