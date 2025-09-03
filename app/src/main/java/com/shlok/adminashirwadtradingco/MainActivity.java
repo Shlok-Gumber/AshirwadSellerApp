@@ -14,6 +14,11 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
 
+import com.android.volley.DefaultRetryPolicy;
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
+import com.android.volley.toolbox.StringRequest;
+import com.android.volley.toolbox.Volley;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.SetOptions;
@@ -22,6 +27,7 @@ import com.google.firebase.messaging.FirebaseMessaging;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -70,6 +76,27 @@ public class MainActivity extends AppCompatActivity {
                     Log.d(TAG, "FCM Token: " + token);
                     saveTokenToFirestore(token);
                 });
+
+        String url = "https://ashirwad-trading-co-api.onrender.com/";
+        RequestQueue queue = Volley.newRequestQueue(this);
+
+        StringRequest wakeupRequest = new StringRequest(Request.Method.GET, url,
+                response -> {
+                    Log.d(TAG, "Wake-up ping successful: " + response);
+                },
+                error -> {
+                    Log.e(TAG, "Wake-up ping failed", error);
+                }
+        );
+
+        wakeupRequest.setRetryPolicy(new DefaultRetryPolicy(
+                60000, // 60 seconds timeout
+                DefaultRetryPolicy.DEFAULT_MAX_RETRIES,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT
+        ));
+
+        queue.add(wakeupRequest);
+
     }
 
     private void saveTokenToFirestore(String token) {
