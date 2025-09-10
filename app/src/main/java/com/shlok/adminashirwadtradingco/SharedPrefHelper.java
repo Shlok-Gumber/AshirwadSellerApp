@@ -13,13 +13,17 @@ import java.util.List;
 public class SharedPrefHelper {
     private static final String PREFS_NAME = "OrderPrefs";
     private static final String KEY_ORDERS = "orders";
+    private static final String PREF_MESSAGES = "messages";
+    private static final String KEY_MESSAGES = "messages_list";
 
     private final SharedPreferences prefs;
+    private final SharedPreferences messagesPrefs;
     private final Gson gson;
 
     public SharedPrefHelper(Context context) {
         prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         gson = new Gson();
+        messagesPrefs = context.getSharedPreferences(PREF_MESSAGES, Context.MODE_PRIVATE);
     }
 
     // Save list of orders
@@ -34,4 +38,18 @@ public class SharedPrefHelper {
         Type type = new TypeToken<List<Order>>() {}.getType();
         return gson.fromJson(json, type);
     }
+
+    public void saveMessages(List<Message> messages) {
+        Gson gson = new Gson();
+        String json = gson.toJson(messages);
+        messagesPrefs.edit().putString(KEY_MESSAGES, json).apply();
+    }
+
+    public List<Message> getMessages() {
+        String json = messagesPrefs.getString(KEY_MESSAGES, null);
+        if (json == null) return new ArrayList<>();
+        Type type = new TypeToken<List<Message>>(){}.getType();
+        return new Gson().fromJson(json, type);
+    }
+
 }

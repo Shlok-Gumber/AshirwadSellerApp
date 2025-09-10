@@ -59,25 +59,48 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
     public void onMessageReceived(@NonNull RemoteMessage remoteMessage) {
         super.onMessageReceived(remoteMessage);
 
-        String shopName = remoteMessage.getData().get("shopName");
-        String ownerName = remoteMessage.getData().get("ownerName");
-        String contact = remoteMessage.getData().get("contactInfo");
-        String address = remoteMessage.getData().get("shopAddress");
-        String orderDetails = remoteMessage.getData().get("order_details");
-        String buyerFcmToken = remoteMessage.getData().get("buyerFcmToken");
-        long timestamp = System.currentTimeMillis();
-        SimpleDateFormat time = new SimpleDateFormat("dd/MM/yyyy hh:mm a", Locale.getDefault());
-        String finalTime = time.format(new Date(timestamp));
+        String type = remoteMessage.getData().get("type");
 
-        Order newOrder = new Order(shopName, ownerName, contact, address, orderDetails, buyerFcmToken, finalTime);
+        if ("order".equals(type)) {
 
-        SharedPrefHelper helper = new SharedPrefHelper(getApplicationContext());
-        List<Order> orders = helper.getOrders();
-        orders.add(newOrder);
-        helper.saveOrders(orders);
+            String shopName = remoteMessage.getData().get("shopName");
+            String ownerName = remoteMessage.getData().get("ownerName");
+            String contact = remoteMessage.getData().get("contactInfo");
+            String address = remoteMessage.getData().get("shopAddress");
+            String orderDetails = remoteMessage.getData().get("order_details");
+            String buyerFcmToken = remoteMessage.getData().get("buyerFcmToken");
 
-        showNotification("New Order", "From: " + shopName);
+            long timestamp = System.currentTimeMillis();
+            SimpleDateFormat time = new SimpleDateFormat("dd/MM/yyyy hh:mm a", Locale.getDefault());
+            String finalTime = time.format(new Date(timestamp));
+
+            Order newOrder = new Order(shopName, ownerName, contact, address, orderDetails, buyerFcmToken, finalTime);
+
+            SharedPrefHelper helper = new SharedPrefHelper(getApplicationContext());
+            List<Order> orders = helper.getOrders();
+            orders.add(newOrder);
+            helper.saveOrders(orders);
+
+            showNotification("New Order", "From: " + shopName);
+
+        } else if ("message".equals(type)) {
+            String messageText = remoteMessage.getData().get("message_text");
+            String shop = remoteMessage.getData().get("shop_name");
+            long timestamp = System.currentTimeMillis();
+            SimpleDateFormat time = new SimpleDateFormat("dd/MM/yyyy hh:mm a", Locale.getDefault());
+            String finalTime = time.format(new Date(timestamp));
+
+            Message newMessage = new Message(messageText, finalTime, shop);
+
+            SharedPrefHelper helper = new SharedPrefHelper(getApplicationContext());
+            List<Message> messages = helper.getMessages();
+            messages.add(newMessage);
+            helper.saveMessages(messages);
+
+            Log.d(TAG, "Message saved: " + messageText + " at " + finalTime);
+        }
     }
+
 
     private void showNotification(String title, String message) {
         String CHANNEL_ID = "order_channel";
