@@ -52,4 +52,17 @@ public class SharedPrefHelper {
         return new Gson().fromJson(json, type);
     }
 
+    public boolean isUnread(String shop) {
+        return messagesPrefs.getBoolean("unread_" + shop, true);
+    }
+
+    public void markAsRead(String shop) {
+        messagesPrefs.edit().putBoolean("unread_" + shop, false).apply();
+    }
+
+    public void markAsUnread(String shop) {
+        messagesPrefs.edit().putBoolean("unread_" + shop, true).apply();
+    }
+
+
 }

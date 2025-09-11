@@ -86,16 +86,18 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         } else if ("message".equals(type)) {
             String messageText = remoteMessage.getData().get("message_text");
             String shop = remoteMessage.getData().get("shop_name");
+            String fcmToken = remoteMessage.getData().get("buyer_fcm_token");
             long timestamp = System.currentTimeMillis();
             SimpleDateFormat time = new SimpleDateFormat("dd/MM/yyyy hh:mm a", Locale.getDefault());
             String finalTime = time.format(new Date(timestamp));
 
-            Message newMessage = new Message(messageText, finalTime, shop);
+            Message newMessage = new Message(messageText, finalTime, shop, fcmToken);
 
             SharedPrefHelper helper = new SharedPrefHelper(getApplicationContext());
             List<Message> messages = helper.getMessages();
             messages.add(newMessage);
             helper.saveMessages(messages);
+            helper.markAsUnread(shop);
 
             Log.d(TAG, "Message saved: " + messageText + " at " + finalTime);
         }
