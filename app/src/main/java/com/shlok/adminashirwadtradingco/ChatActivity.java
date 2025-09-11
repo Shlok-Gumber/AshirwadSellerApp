@@ -59,6 +59,8 @@ public class ChatActivity extends AppCompatActivity {
                 messages.add(newMsg);
                 helper.saveMessages(messages);
 
+                addMessageToUI(newMsg);
+
                 sendMessageToBuyer(msg, buyerFcmToken);
                 messageEditText.setText("");
             } else {
