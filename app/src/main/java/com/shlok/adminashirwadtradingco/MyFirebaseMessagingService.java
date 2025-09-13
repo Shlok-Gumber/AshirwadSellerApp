@@ -88,12 +88,13 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         } else if ("message".equals(type)) {
             String messageText = remoteMessage.getData().get("message_text");
             String shop = remoteMessage.getData().get("shop_name");
+            String contact = remoteMessage.getData().get("contact_info");
             String fcmToken = remoteMessage.getData().get("buyer_fcm_token");
             long timestamp = System.currentTimeMillis();
             SimpleDateFormat time = new SimpleDateFormat("dd/MM/yyyy hh:mm a", Locale.getDefault());
             String finalTime = time.format(new Date(timestamp));
 
-            Message newMessage = new Message(messageText, finalTime, shop, fcmToken);
+            Message newMessage = new Message(messageText, finalTime, shop, fcmToken, contact);
 
             SharedPrefHelper helper = new SharedPrefHelper(getApplicationContext());
             List<Message> messages = helper.getMessages();

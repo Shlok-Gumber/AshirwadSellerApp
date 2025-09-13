@@ -63,8 +63,7 @@ public class ChatActivity extends AppCompatActivity {
 
         callButton.setOnClickListener(v -> {
             String phoneNo = "";
-            shopName = "\"" + shopName + "\"";
-            List <Order> order = helper.getOrders();
+            List<Order> order = helper.getOrders();
             for (Order ord : order) {
                 if (ord.getShopName().equals(shopName)) {
                     phoneNo = ord.getContact();
@@ -72,15 +71,24 @@ public class ChatActivity extends AppCompatActivity {
                 }
             }
 
+            if (phoneNo.equals("")) {
+                List<Message> messages = helper.getMessages();
+                for (Message msg : messages) {
+                    if (msg.getShop() != null && msg.getShop().equals(shopName)) {
+                        phoneNo = msg.getContact();
+                        break;
+                    }
+                }
+            }
+
+            Toast.makeText(this, phoneNo, Toast.LENGTH_SHORT).show();
+
             if (phoneNo != null && !phoneNo.isEmpty()) {
-
                 phoneNo = phoneNo.replaceAll("[^0-9]", "");
-
                 if (phoneNo.length() > 10) {
                     phoneNo = phoneNo.substring(phoneNo.length() - 10);
                 }
             }
-            shopName.replaceAll("\"", "");
             makePhoneCall(phoneNo);
         });
 
@@ -91,7 +99,7 @@ public class ChatActivity extends AppCompatActivity {
                 long timestamp = System.currentTimeMillis();
                 SimpleDateFormat time = new SimpleDateFormat("dd/MM/yyyy hh:mm a", Locale.getDefault());
                 String finalTime = time.format(new Date(timestamp));
-                Message newMsg = new Message("You: " + msg, finalTime, shopName, buyerFcmToken);
+                Message newMsg = new Message("You: " + msg, finalTime, shopName, buyerFcmToken, "0");
 
                 messages.add(newMsg);
                 helper.saveMessages(messages);

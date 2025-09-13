@@ -85,7 +85,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
             SimpleDateFormat time = new SimpleDateFormat("dd/MM/yyyy hh:mm a", Locale.getDefault());
             String timeString = time.format(new Date(timestamp));
 
-            Message newMessage = new Message("You: Your order has been placed and will be delivered soon.", timeString , shopName, buyerToken);
+            Message newMessage = new Message("You: Your order has been placed and will be delivered soon.", timeString , shopName, buyerToken, "0");
             messages.add(newMessage);
             pref.saveMessages(messages);
 
@@ -113,7 +113,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                     SimpleDateFormat time = new SimpleDateFormat("dd/MM/yyyy hh:mm a", Locale.getDefault());
                     String timeString = time.format(new Date(timestamp));
 
-                    Message newMessage = new Message("You: " + customMessage, timeString , shopName, buyerToken);
+                    Message newMessage = new Message("You: " + customMessage, timeString , shopName, buyerToken, "0");
                     messages.add(newMessage);
                     pref.saveMessages(messages);
 
