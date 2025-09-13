@@ -1,5 +1,8 @@
 package com.shlok.adminashirwadtradingco;
 
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.EditText;
@@ -10,6 +13,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import com.google.firebase.messaging.FirebaseMessaging;
 
@@ -29,6 +34,8 @@ public class ChatActivity extends AppCompatActivity {
     private EditText messageEditText;
     private ImageButton sendMessageButton;
     private ScrollView scrollview;
+    private ImageButton callButton;
+    private TextView titleText;
 
     private String shopName;
     private String buyerFcmToken;
@@ -44,11 +51,38 @@ public class ChatActivity extends AppCompatActivity {
         messageEditText = findViewById(R.id.messageEditText);
         sendMessageButton = findViewById(R.id.sendMessageButton);
         scrollview = findViewById(R.id.scrollView);
+        callButton = findViewById(R.id.callButton);
+        titleText = findViewById(R.id.titleView);
 
         shopName = getIntent().getStringExtra("shop_name");
         helper = new SharedPrefHelper(this);
+        titleText.setText(shopName);
+
 
         loadMessages();
+
+        callButton.setOnClickListener(v -> {
+            String phoneNo = "";
+            shopName = "\"" + shopName + "\"";
+            List <Order> order = helper.getOrders();
+            for (Order ord : order) {
+                if (ord.getShopName().equals(shopName)) {
+                    phoneNo = ord.getContact();
+                    break;
+                }
+            }
+
+            if (phoneNo != null && !phoneNo.isEmpty()) {
+
+                phoneNo = phoneNo.replaceAll("[^0-9]", "");
+
+                if (phoneNo.length() > 10) {
+                    phoneNo = phoneNo.substring(phoneNo.length() - 10);
+                }
+            }
+            shopName.replaceAll("\"", "");
+            makePhoneCall(phoneNo);
+        });
 
         sendMessageButton.setOnClickListener(v -> {
             String msg = messageEditText.getText().toString().trim();
@@ -70,7 +104,7 @@ public class ChatActivity extends AppCompatActivity {
                 scrollview.post(() -> { scrollview.fullScroll(ScrollView.FOCUS_DOWN); });
 
             } else {
-                Toast.makeText(this, "No buyer token found", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Message Cannot Be Empty", Toast.LENGTH_SHORT).show();
             }
         });
     }
@@ -94,6 +128,8 @@ public class ChatActivity extends AppCompatActivity {
     private void addMessageToUI(Message msg) {
         TextView tv = new TextView(this);
         tv.setMaxWidth(getResources().getDisplayMetrics().widthPixels / 2);
+        tv.setPadding(16, 16, 16, 16);
+        tv.setLineSpacing(6f, 1.0f);
         tv.setTextColor(getResources().getColor(android.R.color.white));
 
         if (msg.getText().startsWith("You:")) {
@@ -161,4 +197,33 @@ public class ChatActivity extends AppCompatActivity {
             }
         });
     }
+
+    private void makePhoneCall(String phoneNumber) {
+        if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.CALL_PHONE)
+                == PackageManager.PERMISSION_GRANTED) {
+
+            Intent intent = new Intent(Intent.ACTION_CALL);
+            intent.setData(Uri.parse("tel:" + phoneNumber));
+            startActivity(intent);
+
+        } else {
+
+            ActivityCompat.requestPermissions(this,
+                    new String[]{android.Manifest.permission.CALL_PHONE}, 1);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+
+        if (requestCode == 1) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                Toast.makeText(this, "Permission granted. Please tap again to call.", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, "Permission denied. Cannot make calls.", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
 }

@@ -5,11 +5,45 @@
     android:background="@android:color/black"
     android:fitsSystemWindows="true">
 
+    <!-- Call button fixed at top-right -->
+    <RelativeLayout
+        android:id="@+id/relative"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="12dp"
+        android:background="@android:color/black">
+
+        <!-- Title -->
+        <TextView
+            android:id="@+id/titleView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Messages"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="@android:color/white"
+            android:layout_centerHorizontal="true" />
+
+        <ImageButton
+            android:id="@+id/callButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:src="@android:drawable/ic_menu_call"
+            android:background="@android:color/transparent"
+            android:contentDescription="Call Seller"
+            android:layout_alignParentEnd="true"
+            app:tint="#7CFC00" />
+
+    </RelativeLayout>
+
+    <!-- Scrollable chat area below call button -->
     <ScrollView
         android:id="@+id/scrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_above="@+id/messageInputContainer">
+        android:layout_above="@+id/messageInputContainer"
+        android:layout_below="@id/relative"
+        android:fillViewport="true">
 
         <LinearLayout
             android:id="@+id/messagesContainer"
@@ -19,7 +53,7 @@
             android:padding="12dp" />
     </ScrollView>
 
-    <!-- Message box -->
+    <!-- Message input box at bottom -->
     <LinearLayout
         android:id="@+id/messageInputContainer"
         android:layout_width="match_parent"
