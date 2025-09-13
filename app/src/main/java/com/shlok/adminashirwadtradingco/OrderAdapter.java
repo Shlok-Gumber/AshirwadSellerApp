@@ -21,7 +21,12 @@ import com.android.volley.Request;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.text.SimpleDateFormat;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHolder> {
 
@@ -30,6 +35,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
 
     public OrderAdapter(List<Order> orderList, Context context) {
         this.orderList = orderList;
+        Collections.sort(this.orderList, (o1, o2) -> o2.getFinalTime().compareTo(o1.getFinalTime()));
         this.context = context;
     }
 
@@ -69,7 +75,20 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
 
         holder.btnTick.setOnClickListener(v -> {
             String buyerToken = order.getBuyerFcmToken().replace("\"", "");
-            sendMessageToBuyer(buyerToken, "✅ Your order has been placed and will be delivered soon.");
+            String shopName = order.getShopName().replace("\"", "");
+            sendMessageToBuyer(buyerToken, "Your order has been placed and will be delivered soon.");
+
+            SharedPrefHelper pref = new SharedPrefHelper(context);
+            List<Message> messages = pref.getMessages();
+
+            long timestamp = System.currentTimeMillis();
+            SimpleDateFormat time = new SimpleDateFormat("dd/MM/yyyy hh:mm a", Locale.getDefault());
+            String timeString = time.format(new Date(timestamp));
+
+            Message newMessage = new Message("You: Your order has been placed and will be delivered soon.", timeString , shopName, buyerToken);
+            messages.add(newMessage);
+            pref.saveMessages(messages);
+
         });
 
         holder.btnMessage.setOnClickListener(v -> {
@@ -84,7 +103,20 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                 String customMessage = input.getText().toString().trim();
                 if (!customMessage.isEmpty()) {
                     String buyerToken = order.getBuyerFcmToken().replace("\"", "");
+                    String shopName = order.getShopName().replace("\"", "");
                     sendMessageToBuyer(buyerToken, customMessage);
+
+                    SharedPrefHelper pref = new SharedPrefHelper(context);
+                    List<Message> messages = pref.getMessages();
+
+                    long timestamp = System.currentTimeMillis();
+                    SimpleDateFormat time = new SimpleDateFormat("dd/MM/yyyy hh:mm a", Locale.getDefault());
+                    String timeString = time.format(new Date(timestamp));
+
+                    Message newMessage = new Message("You: " + customMessage, timeString , shopName, buyerToken);
+                    messages.add(newMessage);
+                    pref.saveMessages(messages);
+
                 } else {
                     Toast.makeText(context, "Message cannot be empty", Toast.LENGTH_SHORT).show();
                 }

@@ -3,7 +3,9 @@ package com.shlok.adminashirwadtradingco;
 import android.Manifest;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.SystemClock;
@@ -99,6 +101,8 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
             helper.saveMessages(messages);
             helper.markAsUnread(shop);
 
+            showNotification("New Message", "From: " + shop);
+
             Log.d(TAG, "Message saved: " + messageText + " at " + finalTime);
         }
     }
@@ -107,11 +111,13 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
     private void showNotification(String title, String message) {
         String CHANNEL_ID = "order_channel";
         String CHANNEL_NAME = "Orders";
+        String MESSAGE_CHANNEL_ID = "message_channel";
+        String MESSAGE_CHANNEL_NAME = "Messages";
 
         NotificationManager notificationManager =
                 (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && title.equals("New Order")) {
             NotificationChannel channel = new NotificationChannel(
                     CHANNEL_ID,
                     CHANNEL_NAME,
@@ -121,14 +127,59 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
             notificationManager.createNotificationChannel(channel);
         }
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle(title)
-                .setContentText(message)
-                .setSmallIcon(R.drawable.ic_notification)
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setAutoCancel(true);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && title.equals("New Message")) {
+            NotificationChannel channel = new NotificationChannel(
+                    MESSAGE_CHANNEL_ID,
+                    MESSAGE_CHANNEL_NAME,
+                    NotificationManager.IMPORTANCE_HIGH
+            );
+            channel.setDescription("Channel for message notifications");
+            notificationManager.createNotificationChannel(channel);
+        }
 
-        notificationManager.notify(1, builder.build());
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent pendingIntent = PendingIntent.getActivity(
+                this,
+                0,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
+        Intent message_intent = new Intent(this, MessagesActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent message_pendingIntent = PendingIntent.getActivity(
+                this,
+                0,
+                message_intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+
+
+        if(title.equals("New Order")) {
+            NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
+                    .setContentTitle(title)
+                    .setContentText(message)
+                    .setSmallIcon(android.R.drawable.ic_dialog_email)
+                    .setContentIntent(pendingIntent)
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setAutoCancel(true);
+
+            notificationManager.notify(1, builder.build());
+        }
+
+        else {
+            NotificationCompat.Builder builder = new NotificationCompat.Builder(this, MESSAGE_CHANNEL_ID)
+                    .setContentTitle(title)
+                    .setContentText(message)
+                    .setSmallIcon(android.R.drawable.ic_dialog_email)
+                    .setContentIntent(message_pendingIntent)
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setAutoCancel(true);
+
+            notificationManager.notify(1, builder.build());
+        }
+
     }
 
 }

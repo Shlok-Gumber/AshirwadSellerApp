@@ -5,6 +5,7 @@ import android.util.Log;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -27,6 +28,7 @@ public class ChatActivity extends AppCompatActivity {
     private LinearLayout container;
     private EditText messageEditText;
     private ImageButton sendMessageButton;
+    private ScrollView scrollview;
 
     private String shopName;
     private String buyerFcmToken;
@@ -41,6 +43,7 @@ public class ChatActivity extends AppCompatActivity {
         container = findViewById(R.id.messagesContainer);
         messageEditText = findViewById(R.id.messageEditText);
         sendMessageButton = findViewById(R.id.sendMessageButton);
+        scrollview = findViewById(R.id.scrollView);
 
         shopName = getIntent().getStringExtra("shop_name");
         helper = new SharedPrefHelper(this);
@@ -63,6 +66,9 @@ public class ChatActivity extends AppCompatActivity {
 
                 sendMessageToBuyer(msg, buyerFcmToken);
                 messageEditText.setText("");
+
+                scrollview.post(() -> { scrollview.fullScroll(ScrollView.FOCUS_DOWN); });
+
             } else {
                 Toast.makeText(this, "No buyer token found", Toast.LENGTH_SHORT).show();
             }
@@ -81,19 +87,38 @@ public class ChatActivity extends AppCompatActivity {
                 addMessageToUI(msg);
             }
         }
+
+        scrollview.post(() -> { scrollview.fullScroll(ScrollView.FOCUS_DOWN); });
     }
 
     private void addMessageToUI(Message msg) {
         TextView tv = new TextView(this);
-        tv.setText(msg.getTime() + " - " + msg.getText());
+        tv.setMaxWidth(getResources().getDisplayMetrics().widthPixels / 2);
+        tv.setTextColor(getResources().getColor(android.R.color.white));
 
         if (msg.getText().startsWith("You:")) {
-            tv.setTextColor(getResources().getColor(android.R.color.holo_green_light));
+
+            tv.setText(msg.getText() + "\n" + msg.getTime());
         } else {
-            tv.setTextColor(getResources().getColor(android.R.color.white));
+            tv.setText(shopName + " - " + msg.getText() + "\n" + msg.getTime());
         }
 
-        tv.setPadding(12, 12, 12, 12);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+
+        params.setMargins(16, 8, 16, 8);
+
+        if (msg.getText().startsWith("You:")) {
+            params.gravity = android.view.Gravity.END;
+            tv.setBackgroundResource(R.drawable.message_sent);
+        } else {
+            params.gravity = android.view.Gravity.START;
+            tv.setBackgroundResource(R.drawable.message_received);
+        }
+
+        tv.setLayoutParams(params);
         container.addView(tv);
     }
 

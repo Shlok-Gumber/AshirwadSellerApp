@@ -41,7 +41,7 @@ public class MessagesActivity extends AppCompatActivity {
     }
 
     private void loadMessages() {
-        container.removeAllViews(); // clear old views
+        container.removeAllViews();
 
         List<Message> allMessages = helper.getMessages();
 
