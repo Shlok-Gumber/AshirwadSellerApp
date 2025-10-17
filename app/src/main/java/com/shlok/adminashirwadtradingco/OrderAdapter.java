@@ -2,7 +2,6 @@ package com.shlok.adminashirwadtradingco;
 
 import android.app.AlertDialog;
 import android.content.Context;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,6 +10,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.volley.RequestQueue;
@@ -22,7 +22,6 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -49,29 +48,49 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
     @Override
     public void onBindViewHolder(@NonNull OrderViewHolder holder, int position) {
         Order order = orderList.get(position);
-        holder.shopName.setText("Shop: " + order.getShopName());
-        holder.ownerName.setText("Owner: " + order.getOwnerName());
-        holder.contact.setText("Contact: " + order.getContact());
-        holder.address.setText("Address: " + order.getAddress());
+        holder.shopName.setText("Shop: " + order.getShopName().replace("\"", ""));
+        holder.ownerName.setText("Owner: " + order.getOwnerName().replace("\"", ""));
+        holder.contact.setText("Contact: " + order.getContact().replace("\"", ""));
+        holder.address.setText("Address: " + order.getAddress().replace("\"", ""));
         holder.time.setText("Time: " + order.getFinalTime());
 
-        String formattedOrder = "";
-        try {
-            JSONArray jsonArray = new JSONArray(order.getOrderDetails());
-            StringBuilder builder = new StringBuilder();
-            for (int i = 0; i < jsonArray.length(); i++) {
-                JSONObject obj = jsonArray.getJSONObject(i);
-                String name = obj.optString("name");
-                String qty = obj.optString("quantity");
-                String unit = obj.optString("unit");
-                builder.append(name).append(" : ").append(qty).append(" ").append(unit).append("\n");
+        // Make the whole item clickable to show order details
+        holder.itemView.setOnClickListener(v -> {
+            String formattedOrder = "";
+            try {
+                JSONArray jsonArray = new JSONArray(order.getOrderDetails());
+                StringBuilder builder = new StringBuilder();
+                for (int i = 0; i < jsonArray.length(); i++) {
+                    JSONObject obj = jsonArray.getJSONObject(i);
+                    String name = obj.optString("name");
+                    String qty = obj.optString("quantity");
+                    String unit = obj.optString("unit");
+                    builder.append(name).append(" - ").append(qty).append(" ").append(unit).append("\n");
+                }
+                formattedOrder = builder.toString().trim();
+            } catch (Exception e) {
+                formattedOrder = order.getOrderDetails();
             }
-            formattedOrder = builder.toString().trim();
-        } catch (Exception e) {
-            formattedOrder = order.getOrderDetails();
-        }
 
-        holder.orderDetails.setText("Order:\n" + formattedOrder);
+            CardView cardView = new CardView(context);
+            cardView.setRadius(16f);
+            cardView.setCardElevation(8f);
+            cardView.setContentPadding(32, 32, 32, 32);
+
+            TextView orderText = new TextView(context);
+            orderText.setText(formattedOrder);
+            orderText.setTextSize(16f);
+            orderText.setTextColor(context.getResources().getColor(android.R.color.white));
+            orderText.setPadding(16, 16, 16, 16);
+
+            cardView.addView(orderText);
+
+            AlertDialog.Builder dialogBuilder = new AlertDialog.Builder(context);
+            dialogBuilder.setTitle("Orders");
+            dialogBuilder.setView(cardView);
+            dialogBuilder.setPositiveButton("Close", null);
+            dialogBuilder.show();
+        });
 
         holder.btnTick.setOnClickListener(v -> {
             String buyerToken = order.getBuyerFcmToken().replace("\"", "");
@@ -167,7 +186,7 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
     }
 
     public static class OrderViewHolder extends RecyclerView.ViewHolder {
-        TextView shopName, ownerName, contact, address, orderDetails, time, btnTick, btnMessage, btnDelete;
+        TextView shopName, ownerName, contact, address, time, btnTick, btnMessage, btnDelete;
 
         public OrderViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -176,7 +195,6 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
             contact = itemView.findViewById(R.id.textContact);
             address = itemView.findViewById(R.id.textAddress);
             time = itemView.findViewById(R.id.textTime);
-            orderDetails = itemView.findViewById(R.id.textOrderDetails);
             btnTick = itemView.findViewById(R.id.btnTick);
             btnMessage = itemView.findViewById(R.id.btnMessage);
             btnDelete = itemView.findViewById(R.id.btnDelete);

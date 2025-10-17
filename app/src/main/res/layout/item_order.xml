@@ -3,7 +3,10 @@
     android:layout_height="wrap_content"
     android:padding="12dp"
     android:layout_margin="6dp"
-    android:elevation="2dp">
+    android:elevation="2dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:background="?attr/selectableItemBackground">
 
     <LinearLayout
         android:id="@+id/leftContent"
@@ -14,39 +17,44 @@
         android:layout_toStartOf="@+id/rightColumn"
         android:layout_marginEnd="8dp">
 
+        <!-- Shop Name -->
         <TextView
             android:id="@+id/textShopName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textStyle="bold"
             android:textSize="16sp"
-            android:layout_marginBottom="4dp"/>
+            android:layout_marginBottom="6dp"/>
 
+        <!-- Time (moved here below shop name) -->
         <TextView
-            android:id="@+id/textOrderDetails"
+            android:id="@+id/textTime"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textStyle="bold"
-            android:textSize="14sp"
-            android:layout_marginBottom="12dp"/>
+            android:textSize="16sp"
+            android:layout_marginBottom="6dp"/>
 
+        <!-- Owner Name -->
         <TextView
             android:id="@+id/textOwnerName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"/>
 
+        <!-- Contact -->
         <TextView
             android:id="@+id/textContact"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"/>
 
+        <!-- Address -->
         <TextView
             android:id="@+id/textAddress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"/>
     </LinearLayout>
 
-    <!-- RIGHT SIDE: Time + Buttons -->
+    <!-- RIGHT SIDE: Buttons -->
     <LinearLayout
         android:id="@+id/rightColumn"
         android:layout_width="wrap_content"
@@ -54,13 +62,6 @@
         android:orientation="vertical"
         android:gravity="end"
         android:layout_alignParentEnd="true">
-
-        <TextView
-            android:id="@+id/textTime"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textStyle="bold"
-            android:layout_marginBottom="6dp"/>
 
         <TextView
             android:id="@+id/btnTick"
